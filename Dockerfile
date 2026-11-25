@@ -47,7 +47,7 @@ ENV DISABLE_AUTOUPDATER=1 \
 FROM shell AS php
 
 RUN dnf -y install --setopt=install_weak_deps=False \
-        php-cli php-xml php-mbstring php-mysqlnd composer \
+        php-cli php-xml php-mbstring php-mysqlnd php-gd composer \
     && dnf clean all
 
 # ---------------------------------------------------------------------------
