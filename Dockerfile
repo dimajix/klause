@@ -28,7 +28,7 @@ LABEL klause.cache-bust=${CACHE_BUST}
 RUN dnf -y install --setopt=install_weak_deps=False \
         bash-completion ca-certificates curl diffutils file findutils gawk \
         gh git git-lfs gzip jq less make man-db openssh-clients patch procps-ng \
-        ripgrep sed tar unzip which xz zip \
+        ripgrep sed tar unzip which xz zip rsync \
         ShellCheck shfmt \
         python3 python3-pip \
         nodejs npm \
