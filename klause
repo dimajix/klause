@@ -513,11 +513,21 @@ check_project_config() {
 
 # Claude replaces ~/.claude.json via rename; a bind mount of the single file
 # would therefore become stale. In the container the file therefore lives in
-# ~/.claude (via CLAUDE_CONFIG_DIR) and is copied from the host the first time.
+# ~/.claude (via CLAUDE_CONFIG_DIR). With CLAUDE_CONFIG_DIR=~/.claude on the
+# host as well, host and container share it; otherwise it is copied from the
+# host the first time and goes its own way after that.
 prepare_claude_dir() {
+    local own=$HOME/.claude/.claude.json host=$HOME/.claude.json
     mkdir -p -m 700 "$HOME/.claude" "$HOME/.claude/ide"
-    if [[ ! -e $HOME/.claude/.claude.json && -f $HOME/.claude.json ]]; then
-        (umask 077 && cp "$HOME/.claude.json" "$HOME/.claude/.claude.json")
+    if [[ ! -e $own && -f $host ]]; then
+        (umask 077 && cp "$host" "$own")
+    elif [[ $host -nt $own ]]; then
+        if [[ ${CLAUDE_CONFIG_DIR:-} -ef $HOME/.claude ]]; then
+            warn "Note: $host was changed, but claude uses $own (did a program write $host directly?)"
+        else
+            warn "Note: $host is newer than $own used in the container;"
+            warn "      to share it, set CLAUDE_CONFIG_DIR=$HOME/.claude on the host (see README)"
+        fi
     fi
 }
 

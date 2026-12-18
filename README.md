@@ -44,12 +44,37 @@ klause --dangerously-skip-permissions    # ... this one too, if you want
 Claude Code writes `~/.claude.json` via an atomic rename. A bind mount of this
 single file would therefore become stale on the host after the first write.
 For this reason, `CLAUDE_CONFIG_DIR=~/.claude` is set in the container, and the
-global configuration lives in `~/.claude/.claude.json` there. On first start,
-klause copies the host's `~/.claude.json` there once. After that, all klause
-containers share this file, but it is independent of the host's. Login
-(`~/.claude/.credentials.json`), settings, hooks, plugins and sessions are
-shared anyway. To take it over from the host again, delete
-`~/.claude/.claude.json`.
+global configuration lives in `~/.claude/.claude.json` there. All klause
+containers share this file. Login (`~/.claude/.credentials.json`), settings,
+hooks, plugins and sessions are shared with the host anyway.
+
+**Recommended:** set `CLAUDE_CONFIG_DIR` on the host as well, so claude there
+uses the same `~/.claude/.claude.json`. Then MCP servers, project settings and
+everything else claude stores there apply on the host and in the container
+alike, immediately and in both directions (e.g. an MCP server that an IDE adds
+via `claude mcp add`). The directory `~/.claude` is mounted, so the atomic
+rename works there.
+
+1. End all claude and klause sessions.
+2. Take over the host's configuration once:
+   ```sh
+   cp -a ~/.claude/.claude.json ~/.claude/.claude.json.bak
+   cp -a ~/.claude.json ~/.claude/.claude.json
+   ```
+3. Set the variable for the whole desktop session, so IDEs started from the
+   menu see it too: `~/.config/environment.d/claude.conf` with the line
+   `CLAUDE_CONFIG_DIR=/home/<user>/.claude` (absolute path), then log in again.
+   For SSH and console logins, also export it in your shell profile.
+4. Check: `claude mcp list` on the host and `klause mcp list` show the same
+   servers.
+
+Without it, klause copies the host's `~/.claude.json` once on first start; after
+that the two files are independent. klause points out when the host's file is
+newer. To take it over again, delete `~/.claude/.claude.json`.
+
+MCP servers configured with a host command (e.g. an IDE's bundled Java) do not
+run in the container. Prefer the HTTP/SSE variant on `127.0.0.1`, which needs
+`NETWORK=host`.
 
 ### IDE integration (PyCharm, VS Code, ...)
 
@@ -238,9 +263,10 @@ RUN dnf -y install --setopt=install_weak_deps=False postgresql java-21-openjdk-d
 ### When does a configuration change take effect?
 
 Mounts, network, image, groups, `IDLE_TIMEOUT` and the type of `.klause` are
-fixed when the container is **created**. After a change, or after an image rebuild, the container has to
-be deleted with `klause --klause-rm`. Anything installed is lost in the
-process. If a newer image is available, klause points this out on start.
+fixed when the container is **created**. After a change, or after an image
+rebuild, the container has to be deleted with `klause --klause-rm`. Anything
+installed is lost in the process. If a newer image is available, klause points
+this out on start.
 `PASS_ENV` and all environment variables take effect immediately.
 
 ## Images
