@@ -576,9 +576,10 @@ run_in_container() {
 
     local home=$HOME
     [[ $user == 0 ]] && home=/root
+    # PATH is not set here: it comes from the image (ENV PATH in a Dockerfile),
+    # and the wrapper below puts the user's own bin directories in front.
     args+=(
         -e "HOME=$home" -e "USER=$USER_NAME" -e "LOGNAME=$USER_NAME"
-        -e "PATH=$home/.local/bin:$home/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
         -e "TZ=$(timezone)"
         -e "CLAUDE_CONFIG_DIR=$HOME/.claude"
     )
@@ -590,7 +591,9 @@ run_in_container() {
         [[ -v $var ]] && args+=(-e "$var")
     done
 
-    exec "$RT" "${args[@]}" "$NAME" sh -c 'umask "$1"; shift; exec "$@"' klause "$(umask)" "$@"
+    exec "$RT" "${args[@]}" "$NAME" sh -c 'umask "$1"; shift
+        export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+        exec "$@"' klause "$(umask)" "$@"
 }
 
 cmd_status() {

@@ -87,3 +87,15 @@ FROM node AS rust
 RUN dnf -y install --setopt=install_weak_deps=False \
         rust rustup cargo rustfmt clippy rust-analyzer rust-src \
     && dnf clean all
+# rustup neben Fedoras Rust: stable bleibt Fedoras (als "system" verlinkt),
+  # nightly nur für das rustdoc-JSON von scripts/public-api.sh.
+ENV RUSTUP_HOME=/opt/rustup
+RUN CARGO_HOME=/opt/cargo rustup-init -y --no-modify-path --profile minimal \
+          --default-toolchain none \
+   && export PATH=/opt/cargo/bin:$PATH \
+   && rustup toolchain link system /usr \
+   && rustup default system \
+   && rustup toolchain install nightly --profile minimal \
+   && CARGO_HOME=/opt/cargo cargo install --locked cargo-public-api \
+   && chmod -R a+rX /opt/rustup /opt/cargo
+ENV PATH=/opt/cargo/bin:$PATH

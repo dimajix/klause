@@ -255,6 +255,8 @@ RUN dnf -y install --setopt=install_weak_deps=False postgresql java-21-openjdk-d
   `IMAGE` in `.klause/config` overrides that name.
 - The build context is the `.klause` directory, not the project. Files for
   `COPY` go next to the Dockerfile.
+- `ENV PATH=/opt/tool/bin:$PATH` applies to claude and both shells; klause
+  only puts `~/.local/bin` and `~/.cargo/bin` in front of the image's `PATH`.
 - klause points out on start when the image is older than the files in
   `.klause` (except `config`) or than its base image. It does not rebuild by
   itself; rebuild with `klause --klause-build`, then recreate the container with
