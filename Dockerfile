@@ -24,14 +24,16 @@ FROM registry.fedoraproject.org/fedora:${FEDORA_VERSION} AS shell
 ARG CACHE_BUST=
 LABEL klause.cache-bust=${CACHE_BUST}
 
-# Node.js is needed for Claude Code itself.
+# Node.js is needed for Claude Code itself. Fedora's default "nodejs" is an
+# older major version, so install Node.js 24 explicitly; the -bin packages
+# provide the unversioned node/npm/npx commands.
 RUN dnf -y install --setopt=install_weak_deps=False \
         bash-completion ca-certificates curl diffutils file findutils gawk \
         gh git git-lfs gzip jq less make man-db openssh-clients patch procps-ng \
         ripgrep sed tar unzip which xz zip rsync \
         ShellCheck shfmt \
         python3 python3-pip \
-        nodejs npm \
+        nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin \
     && dnf clean all
 
 # Install Claude Code globally. Updates come via an image rebuild, not via
