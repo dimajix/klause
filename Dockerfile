@@ -27,10 +27,13 @@ LABEL klause.cache-bust=${CACHE_BUST}
 # Node.js is needed for Claude Code itself. Fedora's default "nodejs" is an
 # older major version, so install Node.js 24 explicitly; the -bin packages
 # provide the unversioned node/npm/npx commands.
+# klause passes LANG/LC_ALL from the host; without the matching langpack glibc
+# falls back to the ASCII "C" locale, so install the common ones.
 RUN dnf -y install --setopt=install_weak_deps=False \
         bash-completion ca-certificates curl diffutils file findutils gawk \
         gh git git-lfs gzip jq less make man-db openssh-clients patch procps-ng \
         ripgrep sed tar unzip which xz zip rsync \
+        glibc-langpack-de glibc-langpack-en glibc-langpack-fr \
         ShellCheck shfmt \
         python3 python3-pip \
         nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin \
